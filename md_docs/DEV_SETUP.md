@@ -88,6 +88,9 @@ The IDEs it checks are listed in `pluginVerifierIdes` in `gradle.properties`: In
 GoLand, CLion, Rider, PhpStorm, RubyMine, DataGrip, and RustRover. Each IDE is a large download, so to check only
 a few, pass your own list, e.g. `-PpluginVerifierIdes=IU-2026.3.1,PY-2026.3.1`.
 
+The task fails only on problems that break the plugin in an IDE (compatibility problems, missing dependencies, or an
+invalid plugin). Deprecated, experimental and internal API usages are listed in `build/reports/pluginVerifier`.
+
 When a new IDE version is released, add it to `pluginVerifierIdes`, bump `platformVersion` and run the verifier.
 `pluginUntilBuild` is left empty so new IDE versions can install the plugin without a release.
 

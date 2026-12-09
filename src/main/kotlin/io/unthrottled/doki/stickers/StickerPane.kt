@@ -137,7 +137,9 @@ internal class StickerPane(
         if (clickCount > 1) {
           stickerListener.onDoubleClick(captureMargin())
         }
-        doubleClickResetJob?.cancel()
+        // cancel(null), not cancel(): the default-argument helper behind cancel() is compiled differently in the
+        // coroutines library bundled with 2026.2 and 2026.3, so it only resolves on the IDE version we build against.
+        doubleClickResetJob?.cancel(null)
         doubleClickResetJob = coroutineScope.launch(Dispatchers.Default) {
           delay(250.milliseconds)
           SwingUtilities.invokeLater { clickCount = 0 }
@@ -208,7 +210,7 @@ internal class StickerPane(
         if (event.id == MouseEvent.MOUSE_MOVED && isInsideSticker && stickerShowing) {
           if (!hoveredInside) {
             hoveredInside = true
-            hoverJob?.cancel()
+            hoverJob?.cancel(null)
             hoverJob = coroutineScope.launch(Dispatchers.Default) {
               delay(this@StickerPane.hideConfig.hideDelayMS.toLong().milliseconds)
               SwingUtilities.invokeLater {
@@ -221,7 +223,7 @@ internal class StickerPane(
           }
         } else if (event.id == MouseEvent.MOUSE_MOVED && hoveredInside && !isInsideSticker) {
           if (!makingStickerReAppear) {
-            hoverJob?.cancel()
+            hoverJob?.cancel(null)
           }
 
           if (!stickerShowing && !makingStickerReAppear) {
@@ -525,7 +527,7 @@ internal class StickerPane(
 
   override fun dispose() {
     try {
-      hoverJob?.cancel()
+      hoverJob?.cancel(null)
     } catch (_: Throwable) {}
     try {
       // doubleClick job is nested inside listener; cancel via scope

@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Support for build 2026.3 (Darcula and Islands variants)
+- Support for build 2026.3 (Darcula and Islands variants); the same release also works on 2026.2
 - Support for future IDE builds: the plugin no longer stops installing when a new IDE version is released
 - `verifyPlugin` now checks the plugin against IntelliJ IDEA, PyCharm, WebStorm, GoLand, CLion, Rider, PhpStorm,
   RubyMine, DataGrip and RustRover
@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Builds from a clean checkout shipping an unpatched `plugin.xml` (version `@version@`, wrong `since-build`,
   no description)
 - Warnings in the IDE log on every start from patches whose target classes were removed from the IDE
+- Errors on 2026.2 when clicking or closing a sticker, from a plugin built against 2026.3
+- Islands variant not detecting its own version, so recolored icons could stay cached across updates
 
 ### Changed
 

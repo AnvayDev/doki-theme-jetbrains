@@ -33,19 +33,15 @@ class TheDokiTheme : Disposable {
 
   companion object {
     const val COMMUNITY_PLUGIN_ID = "io.acari.DDLCTheme"
+    private const val ISLANDS_PLUGIN_ID = "$COMMUNITY_PLUGIN_ID.islands"
     private const val ULTIMATE_PLUGIN_ID = "io.unthrottled.DokiTheme"
 
     fun getInstance(): TheDokiTheme = ApplicationManager.getApplication().getService(TheDokiTheme::class.java)
 
     fun getVersion(): Optional<String> =
-      PluginManagerCore.getPlugin(PluginId.getId(COMMUNITY_PLUGIN_ID))
+      listOf(COMMUNITY_PLUGIN_ID, ISLANDS_PLUGIN_ID, ULTIMATE_PLUGIN_ID)
+        .firstNotNullOfOrNull { PluginManagerCore.getPlugin(PluginId.getId(it)) }
         .toOptional()
-        .map { it.toOptional() }
-        .orElseGet {
-          PluginManagerCore.getPlugin(
-            PluginId.getId(ULTIMATE_PLUGIN_ID),
-          ).toOptional()
-        }
         .map { it.version }
   }
 

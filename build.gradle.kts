@@ -1,5 +1,6 @@
 import io.unthrottled.doki.build.plugin.ThemeVariant
 import org.jetbrains.changelog.date
+import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -100,6 +101,13 @@ intellijPlatform {
           .orRecommended()
       )
     }
+    // Fail only on problems that break the plugin in an IDE. Internal API usages are still listed in the report:
+    // TheDokiTheme.getVersion() needs PluginManagerCore.getPlugin, which has no public replacement in 2026.2 or 2026.3.
+    failureLevel = listOf(
+      VerifyPluginTask.FailureLevel.COMPATIBILITY_PROBLEMS,
+      VerifyPluginTask.FailureLevel.INVALID_PLUGIN,
+      VerifyPluginTask.FailureLevel.MISSING_DEPENDENCIES,
+    )
   }
 }
 
