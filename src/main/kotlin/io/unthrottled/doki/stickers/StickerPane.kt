@@ -137,7 +137,9 @@ internal class StickerPane(
         if (clickCount > 1) {
           stickerListener.onDoubleClick(captureMargin())
         }
-        doubleClickResetJob?.cancel()
+        // cancel(null), not cancel(): the default-argument helper behind cancel() is compiled differently in the
+        // coroutines library bundled with 2026.2 and 2026.3, so it only resolves on the IDE version we build against.
+        doubleClickResetJob?.cancel(null)
         doubleClickResetJob = coroutineScope.launch(Dispatchers.Default) {
           delay(250.milliseconds)
           SwingUtilities.invokeLater { clickCount = 0 }
@@ -208,7 +210,7 @@ internal class StickerPane(
         if (event.id == MouseEvent.MOUSE_MOVED && isInsideSticker && stickerShowing) {
           if (!hoveredInside) {
             hoveredInside = true
-            hoverJob?.cancel()
+            hoverJob?.cancel(null)
             hoverJob = coroutineScope.launch(Dispatchers.Default) {
               delay(this@StickerPane.hideConfig.hideDelayMS.toLong().milliseconds)
               SwingUtilities.invokeLater {
@@ -221,7 +223,7 @@ internal class StickerPane(
           }
         } else if (event.id == MouseEvent.MOUSE_MOVED && hoveredInside && !isInsideSticker) {
           if (!makingStickerReAppear) {
-            hoverJob?.cancel()
+            hoverJob?.cancel(null)
           }
 
           if (!stickerShowing && !makingStickerReAppear) {
@@ -525,7 +527,7 @@ internal class StickerPane(
 
   override fun dispose() {
     try {
-      hoverJob?.cancel()
+      hoverJob?.cancel(null)
     } catch (_: Throwable) {}
     try {
       // doubleClick job is nested inside listener; cancel via scope
@@ -585,7 +587,7 @@ internal class StickerPane(
       )
 
     val fillColor = MessageType.INFO.popupBackground
-    UIUtil.useSafely(image.createGraphics()) { imageGraphics: Graphics2D ->
+    image.createGraphics().useSafely { imageGraphics: Graphics2D ->
       imageGraphics.paint = Color(fillColor.rgb) // create a copy to remove alpha
       imageGraphics.fillRect(0, 0, width, height)
       super.paintChildren(imageGraphics)
@@ -608,7 +610,7 @@ internal class StickerPane(
     if (overlay != null) return
 
     overlay = UIUtil.createImage(this, width, height, BufferedImage.TYPE_INT_ARGB)
-    UIUtil.useSafely(overlay!!.graphics) { imageGraphics: Graphics2D ->
+    overlay!!.graphics.useSafely { imageGraphics: Graphics2D ->
       fancyPaintChildren(imageGraphics)
     }
   }
@@ -674,5 +676,18 @@ internal class StickerPane(
     private const val CLEARED_ALPHA = -1f
     private const val WHITE_HEX = 0x00FFFFFF
     private const val VISIBLE_ALPHA = 1.0f // not quite Sigma tho
+  }
+}
+
+/**
+ * Paints with a copy of this [Graphics] that is always disposed afterwards.
+ * Replaces the deprecated `UIUtil.useSafely`.
+ */
+private inline fun Graphics.useSafely(paint: (Graphics2D) -> Unit) {
+  val graphics = create() as Graphics2D
+  try {
+    paint(graphics)
+  } finally {
+    graphics.dispose()
   }
 }

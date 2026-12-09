@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-09
+
+### Added
+
+- Support for build 2026.3 (Darcula and Islands variants); the same release also works on 2026.2
+- Support for future IDE builds: the plugin no longer stops installing when a new IDE version is released
+- `verifyPlugin` now checks the plugin against IntelliJ IDEA, PyCharm, WebStorm, GoLand, CLion, Rider, PhpStorm,
+  RubyMine, DataGrip and RustRover
+
+### Fixed
+
+- Plugin failing to compile against 2026.3 because the Jackson library is no longer on the plugin classpath
+- Builds from a clean checkout shipping an unpatched `plugin.xml` (version `@version@`, wrong `since-build`,
+  no description)
+- Warnings in the IDE log on every start from patches whose target classes were removed from the IDE
+- Errors on 2026.2 when clicking or closing a sticker, from a plugin built against 2026.3
+- Islands variant not detecting its own version, so recolored icons could stay cached across updates
+
+### Changed
+
+- Update IntelliJ Platform Gradle Plugin to 2.20.1 and Kotlin to 2.4.21
+
 ## [4.0.1] - 2026-07-22
 
 ### Fixed
@@ -156,7 +178,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix [Issue #819](https://github.com/doki-theme/doki-theme-jetbrains/issues/820): Hatsune Miku theme's Visual Line &
   Hard wrap guides' color matching the editor background, making it hard to see
 
-[Unreleased]: https://github.com/ZimCodes/doki-theme-jetbrains/compare/v4.0.1...HEAD
+[Unreleased]: https://github.com/ZimCodes/doki-theme-jetbrains/compare/v4.1.0...HEAD
+[4.1.0]: https://github.com/ZimCodes/doki-theme-jetbrains/compare/v4.0.1...v4.1.0
 [4.0.1]: https://github.com/ZimCodes/doki-theme-jetbrains/compare/v4.0.0...v4.0.1
 [4.0.0]: https://github.com/ZimCodes/doki-theme-jetbrains/compare/v3.2.1...v4.0.0
 [3.2.1]: https://github.com/ZimCodes/doki-theme-jetbrains/compare/v3.2.0...v3.2.1

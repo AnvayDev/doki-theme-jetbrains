@@ -74,6 +74,26 @@ This method involves building the plugin and installing it on your own IDE.
 2. Navigate to `Settings > Plugins ⚙️ > Install plugin from disk.`
 3. Select `doki-theme-icons-jetbrains-<version>.zip` found in the `build/distributions` folder to install plugin.
 
+## Verifying IDE Compatibility
+
+The plugin supports every JetBrains IDE from build `pluginSinceBuild` (2026.2) onwards. To check that it still works
+across the IDE family, run the IntelliJ Plugin Verifier:
+
+```shell
+./gradlew verifyPlugin
+./gradlew verifyPlugin -Pvariant=islands
+```
+
+The IDEs it checks are listed in `pluginVerifierIdes` in `gradle.properties`: IntelliJ IDEA, PyCharm, WebStorm,
+GoLand, CLion, Rider, PhpStorm, RubyMine, DataGrip, and RustRover. Each IDE is a large download, so to check only
+a few, pass your own list, e.g. `-PpluginVerifierIdes=IU-2026.3.1,PY-2026.3.1`.
+
+The task fails only on problems that break the plugin in an IDE (compatibility problems, missing dependencies, or an
+invalid plugin). Deprecated, experimental and internal API usages are listed in `build/reports/pluginVerifier`.
+
+When a new IDE version is released, add it to `pluginVerifierIdes`, bump `platformVersion` and run the verifier.
+`pluginUntilBuild` is left empty so new IDE versions can install the plugin without a release.
+
 ## IntelliJ Run Configuration
 
 The project comes with preset **Run** configurations. To access them, click on the dropdown menu found in this image:

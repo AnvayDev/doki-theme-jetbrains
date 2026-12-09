@@ -7,6 +7,9 @@ import io.unthrottled.doki.laf.LookAndFeelInstaller
 import io.unthrottled.doki.service.DOKI_ICONS_PLUGIN_ID
 import io.unthrottled.doki.util.Logging
 
+// No compatibility bridges: they would call DynamicPluginListener methods that only exist in some IDE versions
+// (pluginsUnloaded and beforePluginsUnloaded are missing in 2026.2). The IDE resolves the interface defaults itself.
+@JvmDefaultWithoutCompatibility
 class IDEPluginInstallListener : DynamicPluginListener, Logging {
   override fun beforePluginLoaded(pluginDescriptor: IdeaPluginDescriptor) {
   }
