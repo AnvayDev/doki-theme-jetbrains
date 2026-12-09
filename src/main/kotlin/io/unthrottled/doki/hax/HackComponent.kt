@@ -77,28 +77,6 @@ object HackComponent : Disposable {
 
   private fun enableBackgroundConsistency() {
     hackParameterInfoBackground()
-    hackLivePreview()
-  }
-
-  private fun hackLivePreview() {
-    runSafely({
-      val cp = ClassPool(true)
-      cp.insertClassPath(ClassClassPath(Class.forName("com.intellij.find.impl.livePreview.SearchResults")))
-      val ctClass = cp.get("com.intellij.find.impl.livePreview.ReplacementView")
-      val init = ctClass.declaredConstructors[0]
-      init.instrument(
-        object : ExprEditor() {
-          override fun edit(e: MethodCall?) {
-            if (e?.methodName == "setForeground") {
-              e.replace($$"{ $1 = com.intellij.util.ui.UIUtil.getLabelForeground(); $_ = $proceed($$);}")
-            }
-          }
-        },
-      )
-      ctClass.toClass()
-    }) {
-      log.warn("Unable to hackLivePreview for reasons.")
-    }
   }
 
   private fun hackSearchHighlight() {
@@ -361,7 +339,8 @@ object HackComponent : Disposable {
     runSafely({
       val cp = ClassPool(true)
       cp.insertClassPath(ClassClassPath(ExportToFileUtil::class.java))
-      val ctClass = cp.get("com.intellij.ide.util.TipDialog")
+      // The Tip of the Day dialog was removed in 2026.3, so there is nothing to patch there.
+      val ctClass = cp.getOrNull("com.intellij.ide.util.TipDialog") ?: return@runSafely
       hackTip(ctClass)
     }) {
       log.warn("Unable to hackTipDialog for reasons.")
@@ -384,7 +363,8 @@ object HackComponent : Disposable {
     runSafely({
       val cp = ClassPool(true)
       cp.insertClassPath(ClassClassPath(ChooseElementsDialog::class.java))
-      val ctClass = cp.get("com.intellij.ide.util.TipPanel")
+      // The Tip of the Day panel was removed in 2026.3, so there is nothing to patch there.
+      val ctClass = cp.getOrNull("com.intellij.ide.util.TipPanel") ?: return@runSafely
       val init = ctClass.getDeclaredMethod("getDoNotShowMessage")
       init.instrument(
         object : ExprEditor() {

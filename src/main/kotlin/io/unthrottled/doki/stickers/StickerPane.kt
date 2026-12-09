@@ -585,7 +585,7 @@ internal class StickerPane(
       )
 
     val fillColor = MessageType.INFO.popupBackground
-    UIUtil.useSafely(image.createGraphics()) { imageGraphics: Graphics2D ->
+    image.createGraphics().useSafely { imageGraphics: Graphics2D ->
       imageGraphics.paint = Color(fillColor.rgb) // create a copy to remove alpha
       imageGraphics.fillRect(0, 0, width, height)
       super.paintChildren(imageGraphics)
@@ -608,7 +608,7 @@ internal class StickerPane(
     if (overlay != null) return
 
     overlay = UIUtil.createImage(this, width, height, BufferedImage.TYPE_INT_ARGB)
-    UIUtil.useSafely(overlay!!.graphics) { imageGraphics: Graphics2D ->
+    overlay!!.graphics.useSafely { imageGraphics: Graphics2D ->
       fancyPaintChildren(imageGraphics)
     }
   }
@@ -674,5 +674,18 @@ internal class StickerPane(
     private const val CLEARED_ALPHA = -1f
     private const val WHITE_HEX = 0x00FFFFFF
     private const val VISIBLE_ALPHA = 1.0f // not quite Sigma tho
+  }
+}
+
+/**
+ * Paints with a copy of this [Graphics] that is always disposed afterwards.
+ * Replaces the deprecated `UIUtil.useSafely`.
+ */
+private inline fun Graphics.useSafely(paint: (Graphics2D) -> Unit) {
+  val graphics = create() as Graphics2D
+  try {
+    paint(graphics)
+  } finally {
+    graphics.dispose()
   }
 }
