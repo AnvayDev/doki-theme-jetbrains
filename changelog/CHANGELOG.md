@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Warnings in the IDE log on every start from patches whose target classes were removed from the IDE
 - Errors on 2026.2 when clicking or closing a sticker, from a plugin built against 2026.3
 - Islands variant not detecting its own version, so recolored icons could stay cached across updates
+- Doki Icons 2.1.0 ("Doki Icons" and "Doki Icons Custom") not being detected, so the theme and the icons plugin
+  both recolored icons
+- 9 Islands themes built on the wrong base: dark themes such as Megumin, Rem, Ram and Hatsune Miku used
+  Islands Light, and Darkness Light used Islands Dark
 
 ### Changed
 

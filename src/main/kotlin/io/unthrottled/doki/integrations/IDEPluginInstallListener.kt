@@ -4,7 +4,7 @@ import com.intellij.ide.plugins.DynamicPluginListener
 import com.intellij.ide.plugins.IdeaPluginDescriptor
 import io.unthrottled.doki.icon.IconPathReplacementComponent
 import io.unthrottled.doki.laf.LookAndFeelInstaller
-import io.unthrottled.doki.service.DOKI_ICONS_PLUGIN_ID
+import io.unthrottled.doki.service.PluginService
 import io.unthrottled.doki.util.Logging
 
 // No compatibility bridges: they would call DynamicPluginListener methods that only exist in some IDE versions
@@ -27,8 +27,8 @@ class IDEPluginInstallListener : DynamicPluginListener, Logging {
     }
   }
 
-  private fun isDokiIconPlugin(intellijIdeaPluginDescriptorParameterReferenceVariable: IdeaPluginDescriptor) =
-    intellijIdeaPluginDescriptorParameterReferenceVariable.pluginId.idString == DOKI_ICONS_PLUGIN_ID
+  private fun isDokiIconPlugin(pluginDescriptor: IdeaPluginDescriptor) =
+    PluginService.isDokiIconsPlugin(pluginDescriptor.pluginId)
 
   override fun pluginUnloaded(
     pluginDescriptor: IdeaPluginDescriptor,

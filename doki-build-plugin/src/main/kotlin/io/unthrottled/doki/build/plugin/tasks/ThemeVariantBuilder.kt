@@ -1,5 +1,6 @@
 package io.unthrottled.doki.build.plugin.tasks
 
+import com.google.gson.JsonObject
 import io.unthrottled.doki.build.jvm.tools.CommonConstructionFunctions
 import io.unthrottled.doki.build.plugin.ThemeVariant
 import io.unthrottled.doki.build.plugin.util.DokiThemeTemplate
@@ -18,11 +19,17 @@ abstract class ThemeVariantBuilder : DefaultTask() {
     // Runs this task every time.
     outputs.upToDateWhen { false }
     dokiThemeDirectory.convention(project.layout.projectDirectory.dir("doki-build-plugin/assets/themes"))
+    masterDefinitionsDirectory.convention(project.layout.projectDirectory.dir("masterThemes/definitions"))
   }
 
   @get:InputDirectory
   @get:PathSensitive(PathSensitivity.RELATIVE)
   abstract val dokiThemeDirectory: DirectoryProperty
+
+  /** The master theme definitions, whose `dark` flag says whether a theme is dark or light. */
+  @get:InputDirectory
+  @get:PathSensitive(PathSensitivity.RELATIVE)
+  abstract val masterDefinitionsDirectory: DirectoryProperty
 
   @get:Input
   abstract val darkParentTheme: Property<String>?
@@ -39,7 +46,7 @@ abstract class ThemeVariantBuilder : DefaultTask() {
     val variantName = variantName.get()
     val jsonTemps = baseJSONTemplates(templatePath)
     val variantJSONTemps = renamePathToVariant(jsonTemps, variantName)
-    val modifiedVariantTemps = updateTemplates(variantJSONTemps, variantName)
+    val modifiedVariantTemps = updateTemplates(variantJSONTemps, variantName, masterDarkFlags())
     writeToJSON(modifiedVariantTemps)
   }
 
@@ -48,11 +55,12 @@ abstract class ThemeVariantBuilder : DefaultTask() {
   * */
   fun updateTemplates(
     jsonVariantTemplates: Map<Path, DokiThemeTemplate>,
-    variantName: String
+    variantName: String,
+    masterDarkFlags: Map<String, Boolean>,
   ): Map<Path, DokiThemeTemplate> =
     jsonVariantTemplates
       .map { (path, template) ->
-        val isDark = path.fileName.toString().contains("dark")
+        val isDark = isDarkTheme(path, template, masterDarkFlags)
         path to DokiThemeTemplate(
           id = template.id + variantName,
           parentTheme = getParentTheme(isDark),
@@ -62,6 +70,34 @@ abstract class ThemeVariantBuilder : DefaultTask() {
           uiBase = getUIBase(template.uiBase, isDark, variantName)
         )
       }.toMap()
+
+  /*
+  * Whether a theme is dark, from its master definition (matched by id). The file name is not reliable: dark themes
+  * such as megumin.darcula... have no "dark" in it, and the light darkness.light.darcula... contains "dark".
+  * */
+  private fun isDarkTheme(path: Path, template: DokiThemeTemplate, masterDarkFlags: Map<String, Boolean>): Boolean =
+    masterDarkFlags[template.id]
+      ?: template.uiBase?.let { it.startsWith("dark") }
+      ?: path.fileName.toString().split('.').contains("dark").also {
+        logger.warn("No master definition for theme ${template.id} ($path); guessed dark=$it from its file name")
+      }
+
+  /*
+  * Maps each master theme id to its `dark` flag.
+  * */
+  private fun masterDarkFlags(): Map<String, Boolean> =
+    Files.walk(masterDefinitionsDirectory.asFile.get().toPath()).use { paths ->
+      paths.asSequence()
+        .filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".master.definition.json") }
+        .mapNotNull { path ->
+          val definition = Files.newBufferedReader(path).use { reader ->
+            CommonConstructionFunctions.gson.fromJson(reader, JsonObject::class.java)
+          }
+          val id = definition.get("id")?.asString ?: return@mapNotNull null
+          id to (definition.get("dark")?.asBoolean ?: false)
+        }
+        .toMap()
+    }
 
   /*
   * Gets the correct parentTheme based on light/dark theme type.
